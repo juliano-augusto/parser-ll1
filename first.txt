@@ -1,0 +1,27 @@
+PROG -> func
+DEF	-> func
+BLOCO -> {
+LIST_CMD -> tipo id entrada saida para enquanto se epsilon
+CMD -> tipo id entrada saida para enquanto se
+ID_CMD -> id
+DEC -> tipo
+LIST_DEC -> id
+LET -> id
+LIST_ID -> , epsilon
+INIT -> op_atribui epsilon
+IO -> entrada saida
+SEL -> se
+SENO -> senao senaose epsilon
+SENOSE -> senaose
+LACO -> para enquanto
+ATR_SIMPL -> id
+EXP -> id literal_int literal_real literal_bool literal_string ( -
+EXP_LOG -> id literal_int literal_real literal_bool literal_string ( -
+EXP_LOG1 -> op_logic epsilon
+EXP_REL -> id literal_int literal_real literal_bool literal_string ( -
+EXP_REL1 -> op_relacional epsilon
+EXP_ARIT -> id literal_int literal_real literal_bool literal_string ( -
+EXP_ARIT1 -> + - epsilon
+TERMO -> id literal_int literal_real literal_bool literal_string ( -
+TERMO1 -> * / epsilon
+FATOR -> id literal_int literal_real literal_bool literal_string ( -

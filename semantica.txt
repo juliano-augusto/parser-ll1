@@ -1,0 +1,82 @@
+TAB.inserir: Insere informações na tabela
+TAB.abrir_escopo: abre escopo de um bloco
+TAB.fechar_escopo: fecha escopo de um bloco
+TAB.check_tipo: verifica os tipos de duas variáveis
+TAB.get_tipo: retorna o tipo de um id
+TAB.ver_declaracao: verifica se um id foi declarado dentro de um escopo
+TAB.check_bool: verifica se uma variável é booleana
+check_num: verifica se os tipos são numéricos (int ou real)
+sel_tipo: seleciona o tipo dominante (sempre preferindo o alargamento)
+
+PROG -> DEF {BLOCO.escopo = "global"} BLOCO
+
+DEF -> func principal
+
+BLOCO -> { {TAB.abrir_escopo(); LIST_CMD.escopo = BLOCO.escopo} LIST_CMD {TAB.fechar_escopo()} }
+
+LIST_CMD -> {CMD.escopo = LIST_CMD.escopo} CMD {LIST_CMD1.escopo = LIST_CMD.escopo} LIST_CMD1 {LIST_CMD.lista = [CMD.comando] + LIST_CMD1.lista}
+          | epsilon {LIST_CMD.lista = []}
+
+CMD -> {ID_CMD.escopo = CMD.escopo; CMD.comando = ID_CMD.nodo} ID_CMD | {DEC.escopo = CMD.escopo; CMD.comando = DEC.nodo} DEC | {IO.escopo = CMD.escopo; CMD.comando = IO.nodo} IO | {LACO.escopo = CMD.escopo; CMD.comando = LACO.nodo} LACO | {SEL.escopo = CMD.escopo; CMD.comando = SEL.nodo} SEL 
+
+DEC -> tipo {LIST_DEC.tipo = tipo.lexema; LIST_DEC.escopo = DEC.escopo} LIST_DEC ;
+
+LIST_DEC -> {LET.tipo = LIST_DEC.tipo; LET.escopo = LIST_DEC.escopo} LET {LIST_ID.escopo = LIST_DEC.escopo; LIST_ID.tipo = LIST_DEC.tipo} LIST_ID 
+
+LET -> id {TAB.inserir(id.lexema, LET.tipo, LET.escopo); INIT.tipo = LET.tipo} INIT
+
+LIST_ID -> , {LET.tipo = LIST_ID.tipo, LET.escopo = LIST_ID.escopo} LET {LIST_ID1.escopo = LIST_ID.escopo; LIST_ID1.tipo = LIST_ID.tipo} LIST_ID1 
+	| epsilon 
+
+INIT -> op_atribui {EXP.escopo = INIT.escopo} EXP {TAB.check_tipo(INIT.tipo, EXP.tipo)}
+	| epsilon
+
+ID_CMD -> id {TAB.ver_declaracao(id.lexema, ID_CMD.escopo)}{ID_CMD .tipo = TAB.get_tipo(id.lexema)} op_atribui {EXP.escopo = ID_CMD.escopo} EXP ; {TAB.check_tipo(ID_CMD.tipo, EXP.tipo); sel_tipo(ID_CMD.tipo, EXP.tipo)}
+
+IO -> entrada ( id ) ; {TAB.ver_declaracao(id.lexema, IO.escopo)}
+	| saida ( {EXP.escopo = IO.escopo} EXP ) ;  
+
+SEL -> se ( {EXP.escopo = SEL.escopo} EXP {TAB.check_bool(EXP.tipo)} ) {BLOCO.escopo = SEL.escopo} BLOCO {SENO.escopo = SEL.escopo} SENO
+
+SENO -> senao {BLOCO.escopo = SENO.escopo} BLOCO 
+	| {SENOSE.escopo = SENO.escopo} SENOSE 
+	| epsilon
+
+SENOSE -> senaose ( {EXP.escopo = SENOSE.escopo} EXP {TAB.check_bool(EXP.tipo)} ) {BLOCO.escopo = SENOSE.escopo} BLOCO {SENO1.escopo = SENOSE.escopo} SENO
+
+LACO -> enquanto ( {EXP.escopo = LACO.escopo} EXP {TAB.check_bool(EXP.tipo)} ) {BLOCO.escopo = LACO.escopo} BLOCO 
+	| para ( {ATR_SIMPL.escopo = LACO.escopo} ATR_SIMPL ; {EXP.escopo = LACO.escopo} EXP {TAB.check_bool(EXP.tipo)} ; {ATR_SIMPL.escopo = LACO.escopo} ATR_SIMPL ) {BLOCO.escopo = LACO.escopo} BLOCO
+
+ATR_SIMPL -> id {ATR_SIMPL.tipo = TAB.get_tipo(id.lexema); ATR_SIMPL.nome = id.lexema} op_atribui {EXP.escopo = ATR_SIMPL.escopo} EXP {TAB.check_tipo(ATR_SIMPL.tipo, EXP.tipo)}
+
+EXP -> {EXP_LOG.escopo = EXP.escopo} EXP_LOG {EXP.tipo = EXP_LOG.tipo}
+
+EXP_LOG -> {EXP_REL.escopo = EXP_LOG.escopo} EXP_REL {EXP_LOG1.tipo_esq = EXP_REL.tipo}{EXP_LOG1.escopo = EXP_LOG.escopo} EXP_LOG1 {EXP_LOG.tipo = EXP_LOG1.tipo}
+
+EXP_LOG1 -> op_logic {EXP_REL.escopo = EXP_LOG1.escopo} EXP_REL {TAB.check_bool(EXP_LOG1.tipo_esq); TAB.check_bool(EXP_REL.tipo); EXP_LOG1_1.tipo_esq = "bool"}{EXP_LOG1_1.escopo = EXP_LOG1.escopo} EXP_LOG1_1 {EXP_LOG1.tipo = EXP_LOG1_1.tipo}
+	| epsilon {EXP_LOG1.tipo = EXP_LOG1.tipo_esq}
+
+EXP_REL -> {EXP_ARIT.escopo = EXP_REL.escopo} EXP_ARIT {EXP_REL1.tipo_esq = EXP_ARIT.tipo}{EXP_REL1.escopo = EXP_REL.escopo} EXP_REL1 {EXP_REL.tipo = EXP_REL1.tipo}
+
+EXP_REL1 -> op_relacional {EXP_ARIT.escopo = EXP_REL1.escopo} EXP_ARIT {TAB.check_tipo(EXP_REL1.tipo_esq, EXP_ARIT.tipo); EXP_REL1.tipo = "bool"}
+	| epsilon {EXP_REL1.tipo = EXP_REL1.tipo_esq}
+
+EXP_ARIT -> {TERMO.escopo = EXP_ARIT.escopo} TERMO {EXP_ARIT1.tipo_esq = TERMO.tipo}{EXP_ARIT1.escopo = EXP_ARIT1.escopo} EXP_ARIT1 {EXP_ARIT.tipo = EXP_ARIT1.tipo}
+
+EXP_ARIT1 -> + {TERMO.escopo = EXP_ARIT1.escopo} TERMO {check_num(EXP_ARIT1.tipo_esq, TERMO.tipo); EXP_ARIT1_1.tipo_esq = sel_tipo(EXP_ARIT1.tipo_esq, TERMO.tipo)} {EXP_ARIT1_1.escopo = EXP_ARIT.escopo} EXP_ARIT1_1 {EXP_ARIT1.tipo = EXP_ARIT1_1.tipo}
+	| - {TERMO.escopo = EXP_ARIT1.escopo} TERMO {check_num(EXP_ARIT1.tipo_esq, TERMO.tipo); EXP_ARIT1_1.tipo_esq = sel_tipo(EXP_ARIT1.tipo_esq, TERMO.tipo)} {EXP_ARIT1_1.escopo = EXP_ARIT.escopo} EXP_ARIT1_1 {EXP_ARIT1.tipo = EXP_ARIT1_1.tipo}
+	| epsilon {EXP_ARIT1.tipo = EXP_ARIT1.tipo_esq}
+
+TERMO -> {FATOR.escopo = TERMO.escopo} FATOR {TERMO1.tipo_esq = FATOR.tipo} {TERMO1.escopo = TERMO.escopo} TERMO1 {TERMO.tipo = TERMO1.tipo}
+
+TERMO1 -> * {FATOR.escopo = TERMO1.escopo} FATOR {check_num(TERMO1.tipo_esq, FATOR.tipo); TERMO1_1.tipo_esq = sel_tipo(TERMO1.tipo_esq, FATOR.tipo)} {TERMO1_1.escopo = TERMO1.escopo} TERMO1_1 {TERMO1.tipo = TERMO1_1.tipo}
+	| / {FATOR.escopo = TERMO1.escopo} FATOR {check_num(TERMO1.tipo_esq, FATOR.tipo); TERMO1_1.tipo_esq = sel_tipo(TERMO1.tipo_esq, FATOR.tipo)} {TERMO1_1.escopo = TERMO1.escopo} TERMO1_1 {TERMO1.tipo = TERMO1_1.tipo}
+	| epsilon {TERMO1.tipo = TERMO1.tipo_esq}
+
+FATOR -> id {TAB.ver_declaracao(id.lexema, FATOR.escopo); FATOR.tipo = TAB.get_tipo(id.lexema)} 
+	| literal_int {FATOR.tipo = "int"}
+	| literal_real {FATOR.tipo = "real"}
+	| literal_bool {FATOR.tipo = "bool"}
+	| literal_string {FATOR.tipo = "string"}
+	| ( EXP ) {FATOR.tipo = EXP.tipo}
+	| - {FATOR1.tipo = FATOR.tipo} FATOR

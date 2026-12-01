@@ -1,0 +1,36 @@
+PROG -> DEF BLOCO
+DEF -> func principal
+
+BLOCO -> { LIST_CMD }
+LIST_CMD -> CMD LIST_CMD | epsilon
+CMD ->  ID_CMD | DEC | IO | LACO | SEL 
+
+ID_CMD  -> id op_atribui EXP ;
+
+DEC -> tipo LIST_DEC ;
+LIST_DEC -> LET LIST_ID
+LET -> id INIT
+LIST_ID -> , LET LIST_ID | epsilon
+INIT -> op_atribui EXP | epsilon
+
+IO -> entrada ( id ) ; | saida ( EXP ) ;  
+
+SEL -> se ( EXP ) BLOCO SENO
+SENO -> senao BLOCO | SENOSE | epsilon
+SENOSE -> senaose ( EXP ) BLOCO SENO
+
+LACO -> enquanto ( EXP ) BLOCO | para ( ATR_SIMPL ; EXP ; ATR_SIMPL ) BLOCO
+ATR_SIMPL -> id op_atribui EXP
+
+EXP -> EXP_LOG
+EXP_LOG -> EXP_REL EXP_LOG1
+EXP_LOG1 -> op_logic EXP_REL EXP_LOG1 | epsilon
+
+EXP_REL -> EXP_ARIT EXP_REL1
+EXP_REL1 -> op_relacional EXP_ARIT | epsilon
+
+EXP_ARIT -> TERMO EXP_ARIT1
+EXP_ARIT1 -> + TERMO EXP_ARIT1 | - TERMO EXP_ARIT1 | epsilon
+TERMO -> FATOR TERMO1
+TERMO1 -> * FATOR TERMO1 | / FATOR TERMO1 | epsilon
+FATOR -> id | literal_int | literal_real | literal_bool | literal_string | ( EXP ) | - FATOR

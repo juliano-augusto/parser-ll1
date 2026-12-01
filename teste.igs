@@ -1,0 +1,17 @@
+func principal {
+    int x := 10;
+    real y := 3.5;
+    int z := x;
+    real w := y;
+    real mix := x;
+    saida(x);
+    saida(y);
+    se (x > 5) {
+        saida(1);
+    } senao {
+        saida(0);
+    }
+    enquanto (x < 20) {
+        x := x + 1;
+    }
+}

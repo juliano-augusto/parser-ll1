@@ -1,0 +1,27 @@
+PROG -> $
+DEF	-> {
+BLOCO -> senao senaose tipo id entrada saida para enquanto se retorno } $
+LIST_CMD -> }
+CMD -> } tipo id entrada saida para enquanto se
+ID_CMD -> } tipo id entrada saida para enquanto se
+DEC -> } tipo id entrada saida para enquanto se
+LIST_DEC -> ;
+LET -> , ;
+LIST_ID -> ;
+INIT -> , ;
+IO -> } tipo id entrada saida para enquanto se
+SEL -> } tipo id entrada saida para enquanto se
+SENO -> } tipo id entrada saida para enquanto se
+SENOSE -> } tipo id entrada saida para enquanto se
+LACO -> } tipo id entrada saida para enquanto se
+ATR_SIMPL -> ) ;
+EXP -> ) , ;
+EXP_LOG -> ) , ;
+EXP_LOG1 -> ) , ;
+EXP_REL -> op_logic ) , ;
+EXP_REL1 -> op_logic ) , ;
+EXP_ARIT -> op_relacional op_logic ) , ;
+EXP_ARIT1 -> op_relacional op_logic ) , ;
+TERMO -> + - op_relacional op_logic ) , ;
+TERMO1 -> + - op_relacional op_logic ) , ;
+FATOR -> * / + - op_relacional op_logic ) , ;

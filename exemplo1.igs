@@ -1,0 +1,17 @@
+-- Implementação do Exemplo 1 (operação simples)
+-- Linguagem Iguassu
+
+
+
+func principal {
+	int num:= 5 + 5;
+	int u := 5;
+	se (num > 50 & 20 * 100 < u) {
+		string qualquer:="";
+	}
+	senao {
+		string qualquer:="barro";
+		saida(qualquer);
+	}
+	saida(qualquer);
+}

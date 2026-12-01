@@ -1,0 +1,39 @@
+func principal {
+    int contador := 0;
+    real taxa := 1.5;
+    bool ativo := verdadeiro;
+    string mensagem := "iniciado";
+
+    int i;
+    para(i := 0; i < 5 & i > 0; i := i + 1){
+        saida(falso);
+    }
+    
+    entrada(contador);
+    
+    contador := contador + 10;
+    taxa := taxa * 2.0;
+    
+    se (contador > 100) {
+        mensagem := "Contador ultrapassa 100";
+    } senao {
+        se (contador > 50) {
+            mensagem := "Contador entre 50 e 100";
+        } senaose (contador > 0) {
+            mensagem := "Contador entre 0 e 50";
+        } senao {
+            mensagem := "Contador zerado";
+        }
+    }
+    
+    enquanto (contador > 0) {
+        contador := contador - 1;
+        taxa := taxa / 1.1;
+    }
+    
+    se (ativo & contador = 0) {
+        saida("Sistema pronto!");
+        saida(mensagem);
+        saida(taxa);
+    }
+}

@@ -1,0 +1,43 @@
+-- Implementação do Exemplo (operação simples)
+-- Linguagem Iguassu
+
+
+func principal {
+	int num:= 5;
+	int i;
+	real outronum:= 5.5;
+	real soma:= 0.0;
+	string letra := "falso";
+	bool tipo:= verdadeiro;
+	saida("Digite uma letra");
+	entrada(letra);
+	int var;
+	se (letra = "a") {
+		soma := outronum * 2;
+	}
+	senao {
+		se (letra = "b" & outronum >= 5) {
+			soma := outronum + num;
+		}
+		senaose (letra = "c" | num < outronum) {
+			soma := (outronum + num) / 2;
+			var := - 10;
+		}
+		senao {
+			soma := soma + 1;
+			soma := soma -12;
+			int var := 5.5;
+		}
+	}
+	para (i := 0; i < num; i := i + 1) {
+		saida(5);
+	}
+
+	enquanto (tipo != falso) {
+		saida("sim");
+		i := i + 1;
+		se (i = 10) {
+			tipo := falso;
+		}
+	}
+}
